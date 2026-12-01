@@ -1,24 +1,21 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check, MessageCircle } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { MotionChoreography } from "@/components/MotionChoreography";
 import { SplitLines } from "@/components/SplitLines";
+import { UnitCardBody } from "@/components/UnitCard";
 import {
+  COLLECTION_PREVIEW,
   EDITORIAL_HISTORY,
   EDITORIAL_PROFILE,
+  HERO_CONTENT,
   SITE_CONFIG,
   WORKSHOP_FEATURE,
-  buildWhatsappUnitUrl,
 } from "@/lib/content";
 import { listKatalogTersedia } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
-
-function formatKm(km: number | null): string {
-  if (km == null) return "—";
-  return `${km.toLocaleString("id-ID")} km`;
-}
 
 export default function HomePage() {
   const units = listKatalogTersedia().slice(0, 4);
@@ -27,7 +24,7 @@ export default function HomePage() {
     <MotionChoreography>
       <Navbar />
       <main>
-        {/* 1. HERO VIDEO 3D FULL-BLEED + SCROLL ZOOM (SPYKER-INSPIRED) */}
+        {/* 1. HERO VIDEO 3D FULL-BLEED + SCROLL ZOOM */}
         <section className="hero" data-hero-section aria-label="Pembuka Bandung Oto Butik">
           <video
             className="hero-video"
@@ -48,29 +45,25 @@ export default function HomePage() {
               <div className="hero-grid">
                 <div className="hero-copy">
                   <p className="eyebrow eyebrow--light" data-hero-fade>
-                    GALERI TAMBLONG BANDUNG · PIK 2 JAKARTA
+                    {HERO_CONTENT.eyebrow}
                   </p>
                   <SplitLines
                     as="h1"
                     mode="hero"
                     className="hero-title"
-                    lines={["Kurasi mobil Eropa &", "koleksi terpilih."]}
+                    lines={HERO_CONTENT.headlineLines}
                   />
                   <p className="hero-sub" data-hero-fade>
-                    Setiap unit dipilih berdasarkan keutuhan riwayat, presisi mekanikal,
-                    dan didukung langsung oleh bengkel spesialis internal kami.
+                    {HERO_CONTENT.sub}
                   </p>
                   <div className="cta-row" data-hero-fade>
                     <Link href="/katalog" className="btn btn-primary">
-                      <span>Lihat Katalog Mobil</span>
-                      <ArrowRight size={15} className="btn-icon-right" />
+                      <span>{HERO_CONTENT.primaryCta}</span>
+                      <ArrowRight size={15} className="btn-icon-right" aria-hidden="true" />
                     </Link>
-                    <a
-                      href={SITE_CONFIG.bengkelUrl}
-                      className="btn btn-outline-light"
-                    >
-                      <span>Masuk Portal Bengkel</span>
-                      <ArrowUpRight size={15} className="btn-icon-diag" />
+                    <a href={SITE_CONFIG.bengkelUrl} className="btn btn-outline-light">
+                      <span>{HERO_CONTENT.secondaryCta}</span>
+                      <ArrowUpRight size={15} className="btn-icon-diag" aria-hidden="true" />
                     </a>
                   </div>
                 </div>
@@ -79,9 +72,9 @@ export default function HomePage() {
                   href="#profil"
                   className="hero-scroll"
                   data-hero-fade
-                  aria-label="Gulir ke profil"
+                  aria-label="Gulir ke profil galeri"
                 >
-                  <span>Profil &amp; Sejarah</span>
+                  <span>{HERO_CONTENT.scrollLabel}</span>
                   <span className="hero-scroll-line" aria-hidden="true" />
                 </a>
               </div>
@@ -89,7 +82,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 2. PROFIL SHOWROOM (SPYKER ASYMMETRIC + CUTLINE TWO-STAGE IMAGE REVEAL) */}
+        {/* 2. PROFIL GALERI */}
         <section id="profil" className="section-light">
           <div className="container">
             <div className="spyker-spread" data-cutline-group>
@@ -100,7 +93,7 @@ export default function HomePage() {
                 <SplitLines
                   as="h2"
                   className="spyker-title"
-                  lines={["PRESISI &", "KEASLIAN"]}
+                  lines={EDITORIAL_PROFILE.headlineLines}
                 />
                 <p className="spyker-prose" data-reveal-up>
                   {EDITORIAL_PROFILE.lead}
@@ -152,15 +145,10 @@ export default function HomePage() {
                 </p>
                 <SplitLines
                   as="h2"
-                  className="spyker-title"
-                  style={{ marginBottom: 24 }}
-                  lines={["RUANG KURASI", "PRIBADI"]}
+                  className="spyker-title spyker-title--compact"
+                  lines={EDITORIAL_PROFILE.galleryHeadlineLines}
                 />
-                <p
-                  className="spyker-prose"
-                  style={{ marginBottom: 44, maxWidth: 520 }}
-                  data-reveal-up
-                >
+                <p className="spyker-prose spyker-prose--wide" data-reveal-up>
                   {EDITORIAL_PROFILE.galleryProse}
                 </p>
                 <div className="spyker-rev-wide" data-cutline-media>
@@ -186,7 +174,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 3. SEJARAH & PERJALANAN (OBSIDIAN + CUTLINE TWO-STAGE SPREAD) */}
+        {/* 3. JEJAK & WARISAN */}
         <section id="sejarah" className="section-dark">
           <div className="container">
             <div className="editorial-split">
@@ -197,67 +185,30 @@ export default function HomePage() {
                 <SplitLines
                   as="h2"
                   className="display-h2"
-                  lines={[
-                    "Dari garasi kurasi di jantung Bandung",
-                    "menuju dua galeri modern.",
-                  ]}
+                  lines={EDITORIAL_HISTORY.headlineLines}
                 />
               </div>
               <div data-reveal-up>
-                <p
-                  className="body-p body-p--light"
-                  style={{ fontSize: 17, lineHeight: 1.7 }}
-                >
+                <p className="body-p body-p--light body-p--lead">
                   {EDITORIAL_HISTORY.intro}
                 </p>
               </div>
             </div>
 
             <div className="sejarah-spread" data-cutline-group>
-              <figure className="sejarah-card-1" style={{ margin: 0 }}>
-                <div className="sejarah-media" data-cutline-media>
-                  <div className="cutline-art" data-cutline-art>
-                    <img
-                      src="/media/unit-slk.jpg"
-                      alt="Koleksi roadster Eropa sejak awal kurasi di Bandung"
-                    />
+              {EDITORIAL_HISTORY.galleryCards.map((card) => (
+                <figure key={card.tahun} className="sejarah-card">
+                  <div className="sejarah-media" data-cutline-media>
+                    <div className="cutline-art" data-cutline-art>
+                      <img src={card.src} alt={card.alt} />
+                    </div>
                   </div>
-                </div>
-                <figcaption className="sejarah-meta">
-                  <strong>Kurasi Roadster &amp; Coupe</strong>
-                  <span className="tabular">2018</span>
-                </figcaption>
-              </figure>
-
-              <figure className="sejarah-card-2" style={{ margin: 0 }}>
-                <div className="sejarah-media" data-cutline-media>
-                  <div className="cutline-art" data-cutline-art>
-                    <img
-                      src="/media/showroom-gallery.jpg"
-                      alt="Lantai Galeri Tamblong Bandung dengan unit koleksi Eropa"
-                    />
-                  </div>
-                </div>
-                <figcaption className="sejarah-meta">
-                  <strong>Galeri Tamblong · Bandung</strong>
-                  <span className="tabular">2021</span>
-                </figcaption>
-              </figure>
-
-              <figure className="sejarah-card-3" style={{ margin: 0 }}>
-                <div className="sejarah-media" data-cutline-media>
-                  <div className="cutline-art" data-cutline-art>
-                    <img
-                      src="/media/unit-alphard.jpg"
-                      alt="Fasilitas showroom dan bengkel terintegrasi Bandung Oto Butik"
-                    />
-                  </div>
-                </div>
-                <figcaption className="sejarah-meta">
-                  <strong>Showroom &amp; Bengkel Terintegrasi</strong>
-                  <span className="tabular">2024 – 2026</span>
-                </figcaption>
-              </figure>
+                  <figcaption className="sejarah-meta">
+                    <strong>{card.judul}</strong>
+                    <span className="tabular">{card.tahun}</span>
+                  </figcaption>
+                </figure>
+              ))}
             </div>
 
             <div className="timeline-grid" data-stagger-group>
@@ -272,79 +223,37 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 4. KOLEKSI TERSEDIA PREVIEW (PURE WHITE, HARGA DISEMBUNYIKAN) */}
+        {/* 4. KOLEKSI GALERI PREVIEW */}
         <section className="section-light">
           <div className="container">
             <div className="section-head">
               <div>
                 <p className="eyebrow eyebrow--dark" data-reveal-up>
-                  KOLEKSI SAAT INI
+                  {COLLECTION_PREVIEW.eyebrow}
                 </p>
                 <SplitLines
                   as="h2"
                   className="display-h2"
-                  lines={["Unit terpilih yang siap", "dilihat langsung."]}
+                  lines={COLLECTION_PREVIEW.headlineLines}
                 />
               </div>
               <Link href="/katalog" className="btn btn-outline-dark" data-reveal-up>
-                <span>Semua Katalog</span>
-                <ArrowRight size={15} className="btn-icon-right" />
+                <span>{COLLECTION_PREVIEW.ctaLabel}</span>
+                <ArrowRight size={15} className="btn-icon-right" aria-hidden="true" />
               </Link>
             </div>
 
             <div className="units-grid" data-stagger-group>
               {units.map((unit) => (
                 <article key={unit.id} className="unit-card" data-stagger-item>
-                  <div className="unit-media">
-                    <img
-                      src={unit.foto}
-                      alt={`${unit.merek_tipe} ${unit.tahun ?? ""}`}
-                    />
-                    <span className="unit-tag">{unit.kategori_label}</span>
-                  </div>
-
-                  <div className="unit-body">
-                    <h3 className="unit-name">{unit.merek_tipe}</h3>
-
-                    <div className="unit-specs">
-                      <div>
-                        <div className="spec-label">Tahun</div>
-                        <div className="spec-val tabular">{unit.tahun ?? "—"}</div>
-                      </div>
-                      <div>
-                        <div className="spec-label">Jarak Tempuh</div>
-                        <div className="spec-val tabular">
-                          {formatKm(unit.kilometer)}
-                        </div>
-                      </div>
-                      <div>
-                        <div className="spec-label">Galeri</div>
-                        <div className="spec-val">{unit.lokasi}</div>
-                      </div>
-                    </div>
-
-                    <div className="unit-foot">
-                      <span className="price-note">Harga berdasarkan permintaan</span>
-                      <a
-                        href={buildWhatsappUnitUrl(unit.merek_tipe, unit.tahun)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="btn btn-dark"
-                        style={{ height: 40, padding: "0 16px", fontSize: 12 }}
-                      >
-                        <MessageCircle size={14} />
-                        <span>Tanya Harga</span>
-                        <ArrowUpRight size={14} className="btn-icon-diag" />
-                      </a>
-                    </div>
-                  </div>
+                  <UnitCardBody unit={unit} headingAs="h3" ctaTone="dark" />
                 </article>
               ))}
             </div>
           </div>
         </section>
 
-        {/* 5. PORTAL BENGKEL SPESIALIS BANNER (OBSIDIAN) */}
+        {/* 5. BENGKEL SPESIALIS BANNER */}
         <section className="section-dark">
           <div className="container">
             <div className="workshop-split">
@@ -355,23 +264,16 @@ export default function HomePage() {
                 <SplitLines
                   as="h2"
                   className="display-h2"
-                  lines={[
-                    "Perawatan presisi untuk mobil Eropa Anda,",
-                    "kini sepenuhnya transparan.",
-                  ]}
+                  lines={WORKSHOP_FEATURE.headlineLines}
                 />
-                <p
-                  className="body-p body-p--light"
-                  style={{ marginTop: 20 }}
-                  data-reveal-up
-                >
+                <p className="body-p body-p--light workshop-body" data-reveal-up>
                   {WORKSHOP_FEATURE.body}
                 </p>
 
                 <ul className="workshop-list" data-stagger-group>
                   {WORKSHOP_FEATURE.highlights.map((item) => (
                     <li key={item} data-stagger-item>
-                      <Check size={16} color="#60a5fa" strokeWidth={2} />
+                      <Check size={16} color="#60a5fa" strokeWidth={2} aria-hidden="true" />
                       <span>{item}</span>
                     </li>
                   ))}
@@ -379,17 +281,14 @@ export default function HomePage() {
 
                 <div className="cta-row" data-reveal-up>
                   <a href={SITE_CONFIG.bengkelUrl} className="btn btn-primary">
-                    <span>Kunjungi Portal Bengkel</span>
-                    <ArrowUpRight size={16} className="btn-icon-diag" />
+                    <span>{WORKSHOP_FEATURE.ctaLabel}</span>
+                    <ArrowUpRight size={16} className="btn-icon-diag" aria-hidden="true" />
                   </a>
                 </div>
               </div>
 
               <div className="workshop-img" data-cutline-group>
-                <div
-                  style={{ position: "relative", width: "100%", height: "100%", background: "#1f1c1b" }}
-                  data-cutline-media
-                >
+                <div className="workshop-media" data-cutline-media>
                   <div className="cutline-art" data-cutline-art>
                     <img
                       src="/media/unit-amg.jpg"

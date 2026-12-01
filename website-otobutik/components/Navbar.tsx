@@ -18,7 +18,7 @@ interface NavbarProps {
 const MENU_ITEMS = [
   { num: "01", label: "Beranda", href: "/", shape: "1", external: false },
   { num: "02", label: "Profil & Sejarah", href: "/#profil", shape: "2", external: false },
-  { num: "03", label: "Katalog Mobil", href: "/katalog", shape: "3", external: false },
+  { num: "03", label: "Koleksi Mobil", href: "/katalog", shape: "3", external: false },
   {
     num: "04",
     label: "Portal Bengkel",
@@ -371,11 +371,11 @@ export function Navbar({ solid = false }: NavbarProps) {
 
             <div className="knav-footer" data-menu-fade>
               <div>
-                <div className="knav-footer-label">Galeri Showroom</div>
+                <div className="knav-footer-label">Galeri</div>
                 <div>Tamblong Bandung · PIK 2 Jakarta</div>
               </div>
               <div>
-                <div className="knav-footer-label">Konsultasi WhatsApp</div>
+                <div className="knav-footer-label">Konsultan</div>
                 <div className="tabular">{SITE_CONFIG.whatsappDisplay}</div>
               </div>
             </div>

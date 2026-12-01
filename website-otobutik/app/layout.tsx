@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geologica } from "next/font/google";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
+import { SITE_CONFIG } from "@/lib/content";
 import "./globals.css";
 
 const geologica = Geologica({
@@ -11,9 +12,9 @@ const geologica = Geologica({
 });
 
 export const metadata: Metadata = {
-  title: "Bandung Oto Butik — Kurasi Mobil Eropa & Koleksi Terpilih",
+  title: `${SITE_CONFIG.brand} — ${SITE_CONFIG.tagline}`,
   description:
-    "Galeri otomotif kurasi mobil Eropa, sport, dan executive pilihan di Bandung dan PIK 2 Jakarta, didukung bengkel spesialis internal.",
+    "Kurasi mobil Eropa dan koleksi pilihan di Galeri Tamblong Bandung & PIK 2 Jakarta, didampingi bengkel spesialis internal.",
 };
 
 export default function RootLayout({

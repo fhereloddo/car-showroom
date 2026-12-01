@@ -4,14 +4,15 @@ import { ArrowLeft } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { KatalogClient } from "@/components/KatalogClient";
+import { KATALOG_COPY } from "@/lib/content";
 import { listKatalogTersedia } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Katalog Mobil — Bandung Oto Butik",
+  title: "Katalog Koleksi — Bandung Oto Butik",
   description:
-    "Daftar unit mobil Eropa, sport, dan executive yang tersedia saat ini di Bandung Oto Butik (Galeri Tamblong & PIK 2).",
+    "Koleksi mobil Eropa, sport, dan executive pilihan yang tersedia di Galeri Tamblong Bandung & PIK 2 Jakarta.",
 };
 
 export default function KatalogPage() {
@@ -23,32 +24,14 @@ export default function KatalogPage() {
       <main>
         <section className="katalog-header">
           <div className="container">
-            <Link
-              href="/"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 8,
-                fontSize: 12,
-                letterSpacing: "0.14em",
-                textTransform: "uppercase",
-                color: "#525252",
-                marginBottom: 24,
-              }}
-            >
-              <ArrowLeft size={14} />
-              <span>Kembali ke Beranda</span>
+            <Link href="/" className="back-link">
+              <ArrowLeft size={14} aria-hidden="true" />
+              <span>{KATALOG_COPY.backLabel}</span>
             </Link>
 
-            <p className="eyebrow eyebrow--dark">KOLEKSI TERSEDIA</p>
-            <h1 className="display-h2" style={{ maxWidth: 680 }}>
-              Kurasi unit siap serah terima di Galeri Tamblong &amp; PIK 2.
-            </h1>
-            <p className="body-p" style={{ marginTop: 14, maxWidth: 620 }}>
-              Seluruh unit telah melalui pemeriksaan mekanikal dan verifikasi dokumen oleh tim
-              internal kami. Untuk informasi harga dan jadwal melihat unit secara pribadi,
-              silakan hubungi konsultan melalui WhatsApp.
-            </p>
+            <p className="eyebrow eyebrow--dark">{KATALOG_COPY.eyebrow}</p>
+            <h1 className="display-h2 katalog-title">{KATALOG_COPY.headline}</h1>
+            <p className="body-p katalog-intro">{KATALOG_COPY.intro}</p>
 
             <KatalogClient initialUnits={units} />
           </div>

@@ -1,7 +1,7 @@
 import React from "react";
 
 interface SplitLinesProps {
-  lines: string[];
+  lines: readonly string[];
   as?: "h1" | "h2" | "h3";
   className?: string;
   style?: React.CSSProperties;

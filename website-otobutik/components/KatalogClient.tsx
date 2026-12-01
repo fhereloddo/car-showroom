@@ -1,20 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowUpRight, MessageCircle, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import type { KatalogUnit } from "@/lib/db";
-import { buildWhatsappUnitUrl } from "@/lib/content";
-
-const EASE_LUXURY = [0.65, 0.01, 0.05, 0.99] as const;
+import { EASE_LUXURY, KATALOG_COPY } from "@/lib/content";
+import { UnitCardBody } from "@/components/UnitCard";
 
 interface KatalogClientProps {
   initialUnits: KatalogUnit[];
-}
-
-function formatKm(km: number | null): string {
-  if (km == null) return "—";
-  return `${km.toLocaleString("id-ID")} km`;
 }
 
 export function KatalogClient({ initialUnits }: KatalogClientProps) {
@@ -52,28 +46,18 @@ export function KatalogClient({ initialUnits }: KatalogClientProps) {
     <>
       <div className="filter-bar">
         <div className="search-wrap">
-          <Search
-            size={16}
-            style={{
-              position: "absolute",
-              left: 14,
-              top: "50%",
-              transform: "translateY(-50%)",
-              color: "#737373",
-              pointerEvents: "none",
-            }}
-          />
+          <Search size={16} className="search-icon" aria-hidden="true" />
           <input
             type="search"
             className="search-input"
-            placeholder="Cari merek, model, atau tahun..."
+            placeholder={KATALOG_COPY.searchPlaceholder}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             aria-label="Cari unit mobil"
           />
         </div>
 
-        <div className="filter-pills" role="group" aria-label="Filter lokasi showroom">
+        <div className="filter-pills" role="group" aria-label="Filter lokasi galeri">
           {lokasiOptions.map((opt) => (
             <button
               key={opt.kode}
@@ -87,37 +71,18 @@ export function KatalogClient({ initialUnits }: KatalogClientProps) {
         </div>
       </div>
 
-      <div
-        style={{
-          marginTop: 20,
-          fontSize: 13,
-          color: "#525252",
-        }}
-        className="tabular"
-      >
-        Menampilkan <strong>{filtered.length}</strong> unit tersedia · Informasi harga
-        diberikan secara personal melalui tim konsultan kami.
-      </div>
+      <p className="katalog-count tabular">
+        <strong>{filtered.length}</strong> unit tersedia · {KATALOG_COPY.priceNote} melalui
+        konsultan kami.
+      </p>
 
       {filtered.length === 0 ? (
-        <div
-          style={{
-            marginTop: 40,
-            padding: "56px 24px",
-            border: "1px solid #e5e5e5",
-            borderRadius: 4,
-            textAlign: "center",
-          }}
-        >
-          <p style={{ margin: "0 0 8px", fontSize: 18, fontWeight: 500 }}>
-            Tidak ada unit yang cocok dengan pencarian Anda.
-          </p>
-          <p className="body-p">
-            Coba kata kunci lain atau hubungi tim kami untuk permintaan unit khusus.
-          </p>
+        <div className="katalog-empty">
+          <p className="katalog-empty-title">{KATALOG_COPY.emptyTitle}</p>
+          <p className="body-p">{KATALOG_COPY.emptyBody}</p>
         </div>
       ) : (
-        <div className="units-grid" style={{ marginTop: 32 }}>
+        <div className="units-grid units-grid--katalog">
           <AnimatePresence mode="popLayout">
             {filtered.map((unit, idx) => (
               <motion.article
@@ -133,49 +98,7 @@ export function KatalogClient({ initialUnits }: KatalogClientProps) {
                 }}
                 className="unit-card"
               >
-                <div className="unit-media">
-                  <img
-                    src={unit.foto}
-                    alt={`${unit.merek_tipe} ${unit.tahun ?? ""}`}
-                  />
-                  <span className="unit-tag">{unit.kategori_label}</span>
-                </div>
-
-                <div className="unit-body">
-                  <div className="unit-title-row">
-                    <h2 className="unit-name">{unit.merek_tipe}</h2>
-                  </div>
-
-                  <div className="unit-specs">
-                    <div>
-                      <div className="spec-label">Tahun</div>
-                      <div className="spec-val tabular">{unit.tahun ?? "—"}</div>
-                    </div>
-                    <div>
-                      <div className="spec-label">Jarak Tempuh</div>
-                      <div className="spec-val tabular">{formatKm(unit.kilometer)}</div>
-                    </div>
-                    <div>
-                      <div className="spec-label">Lokasi Galeri</div>
-                      <div className="spec-val">{unit.lokasi}</div>
-                    </div>
-                  </div>
-
-                  <div className="unit-foot">
-                    <span className="price-note">Harga berdasarkan permintaan</span>
-                    <a
-                      href={buildWhatsappUnitUrl(unit.merek_tipe, unit.tahun)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="btn btn-primary"
-                      style={{ height: 42, padding: "0 18px", fontSize: 12 }}
-                    >
-                      <MessageCircle size={15} />
-                      <span>Tanya Harga via WhatsApp</span>
-                      <ArrowUpRight size={14} className="btn-icon-diag" />
-                    </a>
-                  </div>
-                </div>
+                <UnitCardBody unit={unit} headingAs="h2" ctaTone="primary" />
               </motion.article>
             ))}
           </AnimatePresence>
