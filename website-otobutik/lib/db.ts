@@ -1,5 +1,6 @@
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { assetPath } from "./content";
 
 const globalForDb = globalThis as unknown as {
   __bobPublicDb?: Map<string, DatabaseSync>;
@@ -42,19 +43,19 @@ export interface KatalogUnit {
 function pickUnitPhoto(merekTipe: string, index: number): string {
   const s = merekTipe.toLowerCase();
   if (s.includes("mercedes") || s.includes("amg") || s.includes("c200")) {
-    return "/media/unit-amg.jpg";
+    return assetPath("/media/unit-amg.jpg");
   }
   if (s.includes("porsche") || s.includes("boxster") || s.includes("slk")) {
-    return "/media/unit-slk.jpg";
+    return assetPath("/media/unit-slk.jpg");
   }
   if (s.includes("bmw") || s.includes("lexus") || s.includes("gle")) {
-    return "/media/unit-gle.jpg";
+    return assetPath("/media/unit-gle.jpg");
   }
   if (s.includes("alphard")) {
-    return "/media/unit-alphard.jpg";
+    return assetPath("/media/unit-alphard.jpg");
   }
   if (s.includes("tiguan") || s.includes("vw") || s.includes("volkswagen")) {
-    return "/media/unit-tiguan.jpg";
+    return assetPath("/media/unit-tiguan.jpg");
   }
   const fallbacks = [
     "/media/unit-amg.jpg",
@@ -62,7 +63,7 @@ function pickUnitPhoto(merekTipe: string, index: number): string {
     "/media/unit-gle.jpg",
     "/media/showroom-gallery.jpg",
   ];
-  return fallbacks[index % fallbacks.length];
+  return assetPath(fallbacks[index % fallbacks.length]);
 }
 
 function inferCategory(merekTipe: string): string {

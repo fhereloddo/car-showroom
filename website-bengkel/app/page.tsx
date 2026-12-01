@@ -3,7 +3,7 @@ import { ArrowRight, CalendarCheck, ClipboardCheck, ShieldCheck } from "lucide-r
 import { BengkelNav } from "@/components/BengkelNav";
 import { BengkelFooter } from "@/components/BengkelFooter";
 import { getDb } from "@/lib/db";
-import { CATEGORY_DETAILS } from "@/lib/site-config";
+import { CATEGORY_DETAILS, assetPath } from "@/lib/site-config";
 
 export const dynamic = "force-dynamic";
 
@@ -85,7 +85,7 @@ export default function BengkelHomePage() {
 
               <div className="bk-hero-photo">
                 <img
-                  src="/media/bengkel-eropa.jpg"
+                  src={assetPath("/media/bengkel-eropa.jpg")}
                   alt="Mercedes-Benz di Bengkel Spesialis Bandung Oto Butik"
                 />
               </div>

@@ -9,6 +9,7 @@ import {
   EDITORIAL_PROFILE,
   SITE_CONFIG,
   WORKSHOP_FEATURE,
+  assetPath,
   buildWhatsappUnitUrl,
 } from "@/lib/content";
 import { listKatalogTersedia } from "@/lib/db";
@@ -37,9 +38,9 @@ export default function HomePage() {
             loop
             playsInline
             preload="auto"
-            poster="/media/hero-poster.jpg"
+            poster={assetPath("/media/hero-poster.jpg")}
           >
-            <source src="/media/hero-showcase.mp4" type="video/mp4" />
+            <source src={assetPath("/media/hero-showcase.mp4")} type="video/mp4" />
           </video>
           <div className="hero-scrim" aria-hidden="true" />
 
@@ -109,7 +110,7 @@ export default function HomePage() {
                 <div className="spyker-photo-left" data-cutline-media>
                   <div className="cutline-art" data-cutline-art>
                     <img
-                      src="/media/editorial-detail-rear.jpg"
+                      src={assetPath("/media/editorial-detail-rear.jpg")}
                       alt="Detail buritan dan velg tempa unit Eropa kurasi Bandung Oto Butik"
                     />
                   </div>
@@ -120,7 +121,7 @@ export default function HomePage() {
                 <div className="spyker-photo-right" data-cutline-media>
                   <div className="cutline-art" data-cutline-art>
                     <img
-                      src="/media/editorial-detail-portrait.jpg"
+                      src={assetPath("/media/editorial-detail-portrait.jpg")}
                       alt="Detail spion karbon, emblem Turbo 4MATIC, dan kaliper rem merah AMG"
                     />
                   </div>
@@ -136,7 +137,7 @@ export default function HomePage() {
                 <div className="spyker-photo-right" data-cutline-media>
                   <div className="cutline-art" data-cutline-art>
                     <img
-                      src="/media/editorial-detail-front.jpg"
+                      src={assetPath("/media/editorial-detail-front.jpg")}
                       alt="Detail lampu LED depan presisi khas mobil sport Eropa"
                     />
                   </div>
@@ -166,7 +167,7 @@ export default function HomePage() {
                 <div className="spyker-rev-wide" data-cutline-media>
                   <div className="cutline-art" data-cutline-art>
                     <img
-                      src="/media/showroom-gallery.jpg"
+                      src={assetPath("/media/showroom-gallery.jpg")}
                       alt="Lantai Galeri Bandung Oto Butik menampilkan unit koleksi Eropa"
                     />
                   </div>
@@ -218,7 +219,7 @@ export default function HomePage() {
                 <div className="sejarah-media" data-cutline-media>
                   <div className="cutline-art" data-cutline-art>
                     <img
-                      src="/media/unit-slk.jpg"
+                      src={assetPath("/media/unit-slk.jpg")}
                       alt="Koleksi roadster Eropa sejak awal kurasi di Bandung"
                     />
                   </div>
@@ -233,7 +234,7 @@ export default function HomePage() {
                 <div className="sejarah-media" data-cutline-media>
                   <div className="cutline-art" data-cutline-art>
                     <img
-                      src="/media/showroom-gallery.jpg"
+                      src={assetPath("/media/showroom-gallery.jpg")}
                       alt="Lantai Galeri Tamblong Bandung dengan unit koleksi Eropa"
                     />
                   </div>
@@ -248,7 +249,7 @@ export default function HomePage() {
                 <div className="sejarah-media" data-cutline-media>
                   <div className="cutline-art" data-cutline-art>
                     <img
-                      src="/media/unit-alphard.jpg"
+                      src={assetPath("/media/unit-alphard.jpg")}
                       alt="Fasilitas showroom dan bengkel terintegrasi Bandung Oto Butik"
                     />
                   </div>
@@ -392,7 +393,7 @@ export default function HomePage() {
                 >
                   <div className="cutline-art" data-cutline-art>
                     <img
-                      src="/media/unit-amg.jpg"
+                      src={assetPath("/media/unit-amg.jpg")}
                       alt="Perawatan mobil Eropa di Bengkel Spesialis Bandung Oto Butik"
                     />
                   </div>

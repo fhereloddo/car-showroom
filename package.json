@@ -14,6 +14,7 @@
     "dev:showroom": "npm --prefix website-otobutik run dev",
     "dev:bengkel": "npm --prefix website-bengkel run dev",
     "build": "npm --prefix website-otobutik run build && npm --prefix website-bengkel run build",
+    "build:pages": "node scripts/build-gh-pages.mjs",
     "typecheck": "npm --prefix website-otobutik run typecheck && npm --prefix website-bengkel run typecheck"
   }
 }

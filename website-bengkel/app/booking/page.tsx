@@ -11,14 +11,7 @@ export const metadata: Metadata = {
   description: "Pesan jadwal kunjungan servis mobil Eropa Anda di Bengkel Bandung Oto Butik.",
 };
 
-export default async function BookingPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ kategori?: string }>;
-}) {
-  const params = await searchParams;
-  const defaultCategoryId = params.kategori ? Number(params.kategori) : null;
-
+export default async function BookingPage() {
   const db = getDb();
   const rawCategories = db
     .prepare("SELECT id, kode, nama FROM service_categories ORDER BY id ASC")
@@ -46,14 +39,7 @@ export default async function BookingPage({
 
         <section className="section-pad" style={{ paddingTop: 40 }}>
           <div className="container">
-            <BookingForm
-              categories={categories}
-              defaultCategoryId={
-                defaultCategoryId && Number.isInteger(defaultCategoryId)
-                  ? defaultCategoryId
-                  : null
-              }
-            />
+            <BookingForm categories={categories} />
           </div>
         </section>
       </main>

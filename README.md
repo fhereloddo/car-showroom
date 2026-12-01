@@ -7,6 +7,12 @@ Repositori kolaborasi untuk dua website publik pelanggan **Bandung Oto Butik**:
 | **Website Showroom** | `website-otobutik/` | `http://localhost:3003` | Hero 3D interaktif, profil & sejarah galeri, katalog unit tersedia (harga sengaja disembunyikan → CTA WhatsApp), navigasi kinetik GSAP. |
 | **Website Bengkel** | `website-bengkel/` | `http://localhost:3004` | Daftar layanan spesialis Eropa, booking servis online, cek progres servis & persetujuan estimasi per item (Plat + 4 digit HP), serta cek & klaim garansi. |
 
+### Pratinjau Online Sementara (GitHub Pages)
+- **Showroom**: https://fhereloddo.github.io/car-showroom/
+- **Bengkel (mode demo browser)**: https://fhereloddo.github.io/car-showroom/bengkel/
+
+> **Catatan**: Karena GitHub Pages bersifat statis (tanpa server Node.js/SQLite), halaman Bengkel pada domain GitHub Pages berjalan dalam **mode pratinjau browser (`localStorage`)** menggunakan data contoh (`D 887 SNT` / `0202` dan `D 1104 HND` / `0101`). Untuk pengujian dengan database SQLite penuh, jalankan secara lokal lewat `npm run setup` lalu `npm run dev`.
+
 Keduanya berjalan dengan **Next.js 15 + React 19 + TypeScript** dan berbagi satu database lokal SQLite (`database/bob.sqlite`) menggunakan modul bawaan `node:sqlite`.
 
 ---
