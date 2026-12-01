@@ -1,0 +1,19 @@
+{
+  "name": "bob-website-customer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Website Publik Pelanggan Bandung Oto Butik — Showroom (website-otobutik) & Portal Bengkel (website-bengkel)",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "setup": "node scripts/seed-db.mjs --check-node && npm --prefix website-otobutik install && npm --prefix website-bengkel install && node scripts/seed-db.mjs",
+    "seed": "node scripts/seed-db.mjs",
+    "seed:reset": "node scripts/seed-db.mjs --reset",
+    "dev": "node scripts/dev-all.mjs",
+    "dev:showroom": "npm --prefix website-otobutik run dev",
+    "dev:bengkel": "npm --prefix website-bengkel run dev",
+    "build": "npm --prefix website-otobutik run build && npm --prefix website-bengkel run build",
+    "typecheck": "npm --prefix website-otobutik run typecheck && npm --prefix website-bengkel run typecheck"
+  }
+}
