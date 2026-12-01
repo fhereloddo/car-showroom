@@ -4,8 +4,6 @@ node_modules/
 # Next.js build outputs
 .next/
 out/
-_site/
-.pages-build/
 *.tsbuildinfo
 
 # Environment variables

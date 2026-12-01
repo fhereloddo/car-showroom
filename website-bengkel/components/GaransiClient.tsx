@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { Search, ShieldCheck, ShieldOff } from "lucide-react";
-import { IS_STATIC_DEMO, formatTanggal } from "@/lib/site-config";
-import { demoLookupWarranty, demoSubmitWarrantyClaim } from "@/lib/demo-store";
+import { formatTanggal } from "@/lib/site-config";
 
 interface WarrantyClaim {
   id: number;
@@ -48,17 +47,6 @@ export function GaransiClient() {
     setNotice(null);
     setLoading(true);
     try {
-      if (IS_STATIC_DEMO) {
-        const res = demoLookupWarranty(plat, hp4);
-        if (!res.ok) {
-          setWarranties([]);
-          setError(res.error);
-          return;
-        }
-        setWarranties(res.warranties);
-        return;
-      }
-
       const res = await fetch("/api/garansi/cek", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -83,37 +71,26 @@ export function GaransiClient() {
     setNotice(null);
     setSubmittingClaim(true);
     try {
-      let claim: WarrantyClaim;
-      if (IS_STATIC_DEMO) {
-        const res = demoSubmitWarrantyClaim(workOrderId, keluhanKlaim);
-        if (!res.ok) {
-          setError(res.error);
-          return;
-        }
-        claim = res.claim;
-      } else {
-        const res = await fetch("/api/garansi/klaim", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            nomor_polisi: plat,
-            hp4,
-            work_order_asal_id: workOrderId,
-            uraian_keluhan: keluhanKlaim,
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          setError(data.error || "Gagal mengajukan klaim garansi.");
-          return;
-        }
-        claim = data.claim;
+      const res = await fetch("/api/garansi/klaim", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nomor_polisi: plat,
+          hp4,
+          work_order_asal_id: workOrderId,
+          uraian_keluhan: keluhanKlaim,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Gagal mengajukan klaim garansi.");
+        return;
       }
 
       setWarranties((prev) =>
         prev.map((w) =>
           w.work_order_id === workOrderId
-            ? { ...w, claims: [claim, ...w.claims] }
+            ? { ...w, claims: [data.claim, ...w.claims] }
             : w
         )
       );

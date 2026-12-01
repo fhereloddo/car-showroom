@@ -1,10 +1,3 @@
-const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
-
-export function assetPath(src: string): string {
-  if (!BASE_PATH || !src.startsWith("/")) return src;
-  return `${BASE_PATH}${src}`;
-}
-
 export const SITE_CONFIG = {
   brand: "Bandung Oto Butik",
   shortBrand: "BOB",

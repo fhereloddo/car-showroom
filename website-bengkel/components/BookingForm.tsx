@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, CheckCircle2, MessageCircle } from "lucide-react";
-import { BENGKEL_CONFIG, IS_STATIC_DEMO, JAM_SLOT_LABEL } from "@/lib/site-config";
-import { demoCreateBooking } from "@/lib/demo-store";
+import { BENGKEL_CONFIG, JAM_SLOT_LABEL } from "@/lib/site-config";
 
 export interface ServiceCategoryOption {
   id: number;
@@ -49,43 +48,11 @@ export function BookingForm({ categories, defaultCategoryId }: BookingFormProps)
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<CreatedBooking | null>(null);
 
-  useEffect(() => {
-    if (defaultCategoryId || typeof window === "undefined") return;
-    const raw = new URLSearchParams(window.location.search).get("kategori");
-    if (raw && /^\d+$/.test(raw)) {
-      setCategoryId(raw);
-    }
-  }, [defaultCategoryId]);
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     setSubmitting(true);
     try {
-      if (IS_STATIC_DEMO) {
-        const selectedCat = categories.find((c) => String(c.id) === categoryId)?.nama ?? null;
-        const res = demoCreateBooking({
-          nama_pelanggan: nama,
-          telepon,
-          nomor_polisi: nomorPolisi,
-          merek_tipe: merekTipe,
-          tahun: tahun ? Number(tahun) : null,
-          kategori_nama: selectedCat,
-          tanggal_kunjungan: tanggal,
-          jam_kunjungan: jam,
-          keluhan,
-        });
-        if (!res.ok) {
-          setError(res.error);
-          return;
-        }
-        setResult({
-          ...res.booking,
-          whatsapp_url: res.whatsapp_url,
-        });
-        return;
-      }
-
       const res = await fetch("/api/booking", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

@@ -1,12 +1,3 @@
-const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
-
-export const IS_STATIC_DEMO = process.env.NEXT_PUBLIC_STATIC_DEMO === "1";
-
-export function assetPath(src: string): string {
-  if (!BASE_PATH || !src.startsWith("/")) return src;
-  return `${BASE_PATH}${src}`;
-}
-
 export const BENGKEL_CONFIG = {
   brand: "Bengkel Bandung Oto Butik",
   shortBrand: "BOB BENGKEL",

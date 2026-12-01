@@ -3,13 +3,11 @@
 import { useState } from "react";
 import { Check, CheckCircle2, Search, X, XCircle } from "lucide-react";
 import {
-  IS_STATIC_DEMO,
   JAM_SLOT_LABEL,
   WO_STEPS,
   formatRupiah,
   formatTanggal,
 } from "@/lib/site-config";
-import { demoApproveItem, demoLookupServis } from "@/lib/demo-store";
 
 interface WoItem {
   id: number;
@@ -87,20 +85,6 @@ export function CekServisClient() {
     setNotice(null);
     setLoading(true);
     try {
-      if (IS_STATIC_DEMO) {
-        const res = demoLookupServis(targetPlat, targetHp4);
-        setSearched(true);
-        if (!res.ok) {
-          setWorkOrders([]);
-          setBookings([]);
-          setError(res.error);
-          return;
-        }
-        setWorkOrders(res.work_orders);
-        setBookings(res.bookings);
-        return;
-      }
-
       const res = await fetch("/api/cek-servis", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -141,38 +125,22 @@ export function CekServisClient() {
     setNotice(null);
     setBusyItemId(itemId);
     try {
-      let data: {
-        error?: string;
-        total_disetujui: number;
-        sisa_tagihan: number;
-        status_persetujuan: string;
-        alasan_penolakan: string | null;
-      };
-      if (IS_STATIC_DEMO) {
-        const res = demoApproveItem(workOrderId, itemId, keputusan, alasan);
-        if (!res.ok) {
-          setError(res.error);
-          return;
-        }
-        data = res;
-      } else {
-        const res = await fetch("/api/cek-servis/persetujuan", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            nomor_polisi: plat,
-            hp4,
-            work_order_id: workOrderId,
-            item_id: itemId,
-            keputusan,
-            alasan_penolakan: alasan,
-          }),
-        });
-        data = await res.json();
-        if (!res.ok) {
-          setError(data.error || "Gagal memperbarui persetujuan.");
-          return;
-        }
+      const res = await fetch("/api/cek-servis/persetujuan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nomor_polisi: plat,
+          hp4,
+          work_order_id: workOrderId,
+          item_id: itemId,
+          keputusan,
+          alasan_penolakan: alasan,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Gagal memperbarui persetujuan.");
+        return;
       }
 
       setWorkOrders((prev) =>
