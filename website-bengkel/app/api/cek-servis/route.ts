@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
 
     const db = getDb();
 
-    // 1. Cari work order kendaraan pelanggan yang cocok plat nomor + 4 digit HP
+    // 1. Cari work order kendaraan pelanggan dengan filter plat langsung di SQL (hindari full-table scan)
     const woRows = db
       .prepare(
         `SELECT wo.id, wo.nomor_wo, wo.status, wo.odometer_masuk, wo.keluhan_awal,
@@ -35,9 +35,10 @@ export async function POST(request: NextRequest) {
          JOIN service_vehicles sv ON sv.id = wo.service_vehicle_id
          LEFT JOIN customers c ON c.id = COALESCE(wo.customer_id, sv.customer_id)
          WHERE wo.sumber = 'pelanggan_luar'
+           AND UPPER(REPLACE(REPLACE(REPLACE(REPLACE(sv.nomor_polisi, ' ', ''), '-', ''), '.', ''), '/', '')) = ?
          ORDER BY wo.id DESC`
       )
-      .all() as Array<Record<string, unknown>>;
+      .all(targetPlat) as Array<Record<string, unknown>>;
 
     const matchedWos = woRows.filter((row) => {
       const plat = normalizePlat(String(row.nomor_polisi ?? ""));
@@ -99,7 +100,7 @@ export async function POST(request: NextRequest) {
       };
     });
 
-    // 2. Cari juga booking online aktif untuk plat nomor + 4 digit HP yang sama
+    // 2. Cari juga booking online aktif dengan filter plat langsung di SQL
     const bookingRows = db
       .prepare(
         `SELECT sb.id, sb.kode_booking, sb.nama_pelanggan, sb.telepon, sb.nomor_polisi,
@@ -108,9 +109,10 @@ export async function POST(request: NextRequest) {
                 sc.nama AS kategori_nama
          FROM service_bookings sb
          LEFT JOIN service_categories sc ON sc.id = sb.service_category_id
+         WHERE UPPER(REPLACE(REPLACE(REPLACE(REPLACE(sb.nomor_polisi, ' ', ''), '-', ''), '.', ''), '/', '')) = ?
          ORDER BY sb.id DESC`
       )
-      .all() as Array<Record<string, unknown>>;
+      .all(targetPlat) as Array<Record<string, unknown>>;
 
     const bookings = bookingRows
       .filter((b) => {

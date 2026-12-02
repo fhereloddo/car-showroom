@@ -17,7 +17,9 @@ export async function POST(request: NextRequest) {
       !platRaw ||
       hp4.length !== 4 ||
       !Number.isInteger(workOrderId) ||
+      workOrderId <= 0 ||
       !Number.isInteger(itemId) ||
+      itemId <= 0 ||
       !["disetujui", "ditolak"].includes(keputusan)
     ) {
       return NextResponse.json(
@@ -27,69 +29,66 @@ export async function POST(request: NextRequest) {
     }
 
     const db = getDb();
-
-    // Verifikasi kepemilikan di sisi server
-    const woRow = db
-      .prepare(
-        `SELECT wo.id, wo.nomor_wo, wo.status, wo.total_dp,
-                sv.nomor_polisi,
-                c.nama AS nama_pelanggan, c.telepon AS telepon_pelanggan
-         FROM work_orders wo
-         JOIN service_vehicles sv ON sv.id = wo.service_vehicle_id
-         LEFT JOIN customers c ON c.id = COALESCE(wo.customer_id, sv.customer_id)
-         WHERE wo.id = ? AND wo.sumber = 'pelanggan_luar'`
-      )
-      .get(workOrderId) as Record<string, unknown> | undefined;
-
-    if (
-      !woRow ||
-      normalizePlat(String(woRow.nomor_polisi ?? "")) !== normalizePlat(platRaw) ||
-      !matchLast4Phone(String(woRow.telepon_pelanggan ?? ""), hp4)
-    ) {
-      return NextResponse.json(
-        { error: "Verifikasi kepemilikan gagal. Plat nomor atau 4 digit HP tidak cocok." },
-        { status: 403 }
-      );
-    }
-
-    const woStatus = String(woRow.status ?? "");
-    if (["selesai", "diserahkan", "batal"].includes(woStatus)) {
-      return NextResponse.json(
-        { error: "Persetujuan tidak dapat diubah karena servis sudah selesai atau dibatalkan." },
-        { status: 409 }
-      );
-    }
-
-    const itemRow = db
-      .prepare(
-        `SELECT id, uraian, status_kerja
-         FROM work_order_items
-         WHERE id = ? AND work_order_id = ?`
-      )
-      .get(itemId, workOrderId) as
-      | { id: number; uraian: string; status_kerja: string }
-      | undefined;
-
-    if (!itemRow) {
-      return NextResponse.json({ error: "Item pekerjaan tidak ditemukan." }, { status: 404 });
-    }
-
-    if (["dikerjakan", "selesai"].includes(itemRow.status_kerja) && keputusan === "ditolak") {
-      return NextResponse.json(
-        {
-          error:
-            "Pekerjaan ini sudah mulai dikerjakan oleh mekanik sehingga tidak bisa ditolak via web. Silakan hubungi admin bengkel.",
-        },
-        { status: 409 }
-      );
-    }
-
     const alasanFinal =
       keputusan === "ditolak"
         ? alasanPenolakanRaw || "Ditolak oleh pelanggan melalui portal web"
         : null;
 
-    const updated = withTransaction(db, () => {
+    const out = withTransaction(db, () => {
+      // Verifikasi kepemilikan & baca total_dp terbaru di dalam kunci transaksi (anti TOCTOU)
+      const woRow = db
+        .prepare(
+          `SELECT wo.id, wo.nomor_wo, wo.status, wo.total_dp,
+                  sv.nomor_polisi,
+                  c.nama AS nama_pelanggan, c.telepon AS telepon_pelanggan
+           FROM work_orders wo
+           JOIN service_vehicles sv ON sv.id = wo.service_vehicle_id
+           LEFT JOIN customers c ON c.id = COALESCE(wo.customer_id, sv.customer_id)
+           WHERE wo.id = ? AND wo.sumber = 'pelanggan_luar'`
+        )
+        .get(workOrderId) as Record<string, unknown> | undefined;
+
+      if (
+        !woRow ||
+        normalizePlat(String(woRow.nomor_polisi ?? "")) !== normalizePlat(platRaw) ||
+        !matchLast4Phone(String(woRow.telepon_pelanggan ?? ""), hp4)
+      ) {
+        return {
+          status: 403 as const,
+          error: "Verifikasi kepemilikan gagal. Plat nomor atau 4 digit HP tidak cocok.",
+        };
+      }
+
+      const woStatus = String(woRow.status ?? "");
+      if (["selesai", "diserahkan", "batal"].includes(woStatus)) {
+        return {
+          status: 409 as const,
+          error: "Persetujuan tidak dapat diubah karena servis sudah selesai atau dibatalkan.",
+        };
+      }
+
+      const itemRow = db
+        .prepare(
+          `SELECT id, uraian, status_kerja
+           FROM work_order_items
+           WHERE id = ? AND work_order_id = ?`
+        )
+        .get(itemId, workOrderId) as
+        | { id: number; uraian: string; status_kerja: string }
+        | undefined;
+
+      if (!itemRow) {
+        return { status: 404 as const, error: "Item pekerjaan tidak ditemukan." };
+      }
+
+      if (["dikerjakan", "selesai"].includes(itemRow.status_kerja) && keputusan === "ditolak") {
+        return {
+          status: 409 as const,
+          error:
+            "Pekerjaan ini sudah mulai dikerjakan oleh mekanik sehingga tidak bisa ditolak via web. Silakan hubungi admin bengkel.",
+        };
+      }
+
       db.prepare(
         `UPDATE work_order_items
          SET status_persetujuan = ?,
@@ -98,7 +97,7 @@ export async function POST(request: NextRequest) {
          WHERE id = ?`
       ).run(keputusan, alasanFinal, itemId);
 
-      // Hitung ulang total_disetujui dan sisa_tagihan
+      // Hitung ulang total_disetujui dan sisa_tagihan secara konsisten
       const sumRow = db
         .prepare(
           `SELECT COALESCE(SUM(harga_jasa + COALESCE(harga_part_estimasi, 0)), 0) AS total
@@ -128,16 +127,23 @@ export async function POST(request: NextRequest) {
       );
 
       return {
-        item_id: itemId,
-        status_persetujuan: keputusan,
-        alasan_penolakan: alasanFinal,
-        total_disetujui: totalDisetujui,
-        total_dp: totalDp,
-        sisa_tagihan: sisaTagihan,
+        status: 200 as const,
+        data: {
+          item_id: itemId,
+          status_persetujuan: keputusan,
+          alasan_penolakan: alasanFinal,
+          total_disetujui: totalDisetujui,
+          total_dp: totalDp,
+          sisa_tagihan: sisaTagihan,
+        },
       };
     });
 
-    return NextResponse.json({ ok: true, ...updated });
+    if (out.status !== 200) {
+      return NextResponse.json({ error: out.error }, { status: out.status });
+    }
+
+    return NextResponse.json({ ok: true, ...out.data });
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Gagal menyimpan persetujuan";
     return NextResponse.json({ error: msg }, { status: 500 });

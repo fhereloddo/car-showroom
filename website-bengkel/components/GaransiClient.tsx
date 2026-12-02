@@ -15,6 +15,10 @@ interface WarrantyClaim {
 interface WarrantyRecord {
   work_order_id: number;
   nomor_wo: string;
+  status_wo?: string;
+  status_garansi?: "menunggu_serah_terima" | "tanpa_garansi" | "aktif" | "kedaluwarsa";
+  bisa_klaim?: boolean;
+  ada_klaim_menunggu?: boolean;
   nomor_polisi: string;
   merek_tipe: string;
   tahun: number | null;
@@ -90,7 +94,12 @@ export function GaransiClient() {
       setWarranties((prev) =>
         prev.map((w) =>
           w.work_order_id === workOrderId
-            ? { ...w, claims: [data.claim, ...w.claims] }
+            ? {
+                ...w,
+                bisa_klaim: false,
+                ada_klaim_menunggu: true,
+                claims: [data.claim, ...w.claims],
+              }
             : w
         )
       );
@@ -178,13 +187,23 @@ export function GaransiClient() {
                 </div>
 
                 <span
-                  className={`badge ${w.aktif ? "badge-success" : "badge-danger"}`}
+                  className={`badge ${
+                    w.status_garansi === "menunggu_serah_terima"
+                      ? "badge-warn"
+                      : w.aktif
+                        ? "badge-success"
+                        : "badge-danger"
+                  }`}
                 >
                   {w.aktif ? <ShieldCheck size={13} /> : <ShieldOff size={13} />}
                   <span className="tabular">
-                    {w.aktif
-                      ? `Garansi Aktif · ${w.sisa_hari} hari lagi`
-                      : "Masa Garansi Berakhir"}
+                    {w.status_garansi === "menunggu_serah_terima"
+                      ? "Menunggu Serah Terima"
+                      : w.status_garansi === "tanpa_garansi"
+                        ? "Tanpa Garansi"
+                        : w.aktif
+                          ? `Garansi Aktif · ${w.sisa_hari} hari lagi`
+                          : "Masa Garansi Berakhir"}
                   </span>
                 </span>
               </div>
@@ -289,7 +308,17 @@ export function GaransiClient() {
 
               {/* Form Ajukan Klaim Garansi */}
               <div style={{ paddingTop: 14, borderTop: "1px solid #e5e5e5" }}>
-                {activeClaimWoId === w.work_order_id ? (
+                {w.bisa_klaim === false ? (
+                  <p className="body-p" style={{ fontSize: 13 }}>
+                    {w.status_garansi === "menunggu_serah_terima"
+                      ? "Garansi baru aktif dan dapat diklaim setelah kendaraan diserahkan kepada pelanggan."
+                      : w.ada_klaim_menunggu
+                        ? "Pengajuan klaim garansi Anda sedang menunggu pemeriksaan bengkel."
+                        : w.status_garansi === "tanpa_garansi"
+                          ? "Nota servis ini tidak memiliki masa garansi aktif."
+                          : "Masa berlaku garansi telah berakhir sehingga klaim tidak dapat diajukan."}
+                  </p>
+                ) : activeClaimWoId === w.work_order_id ? (
                   <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                     <label
                       className="field-label"
